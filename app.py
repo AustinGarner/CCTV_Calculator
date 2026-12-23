@@ -640,10 +640,10 @@ if mode in ["IP Cameras", "Both"]:
                 )
 
             submitted = st.form_submit_button(
-                "➕ Add IP Camera Group",
-                type="primary",
-                use_container_width=True
-            )
+    "🧮 CALCULATE IP STORAGE",
+    type="primary",
+    use_container_width=True
+)
 
             if submitted:
                 st.session_state.ip_groups.append({
