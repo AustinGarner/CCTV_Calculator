@@ -1,0 +1,663 @@
+
+import streamlit as st
+
+# =========================================================
+# CCTV STORAGE CALCULATOR
+# =========================================================
+
+st.set_page_config(
+    page_title="CCTV Storage Calculator",
+    page_icon="📹",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# ---------------- CUSTOM DESIGN ----------------
+
+st.markdown("""
+<style>
+    .stApp {
+        background: #F4F7FB;
+    }
+
+    [data-testid="stSidebar"] {
+        background: #142238;
+    }
+
+    [data-testid="stSidebar"] * {
+        color: #FFFFFF;
+    }
+
+    .main-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #142238;
+        margin-bottom: 0;
+    }
+
+    .subtitle {
+        color: #64748B;
+        font-size: 15px;
+        margin-bottom: 25px;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 20px;
+        border-radius: 13px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .metric-label {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+    .metric-value {
+        color: #142238;
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .section-title {
+        color: #142238;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    div.stButton > button[kind="primary"] {
+        background: #2563EB;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    div.stButton > button {
+        border-radius: 8px;
+    }
+
+    [data-testid="stMetric"] {
+        background: white;
+        border: 1px solid #E2E8F0;
+        padding: 15px;
+        border-radius: 12px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------- CAMERA DATABASE ----------------
+
+IP_CAMERA_MODELS = {
+    "March Networks EL2": {
+        "5 FPS": {
+            "fps": 5,
+            "storage_gb": 0.2637,
+            "baseline_hours": 1,
+            "bandwidth": 0.6
+        },
+        "15 FPS": {
+            "fps": 15,
+            "storage_gb": 0.4834,
+            "baseline_hours": 1,
+            "bandwidth": 1.1
+        }
+    },
+
+    "March Networks EL5": {
+        "5 FPS": {
+            "fps": 5,
+            "storage_gb": 1.1,
+            "baseline_hours": 1,
+            "bandwidth": 2.5
+        },
+        "15 FPS": {
+            "fps": 15,
+            "storage_gb": 1.5,
+            "baseline_hours": 1,
+            "bandwidth": 3.5
+        }
+    }
+}
+
+ANALOG_PRESETS = {
+    "1 FPS - 4 CIF": {
+        "storage": 11.3,
+        "hours": 12,
+        "retention": 15
+    },
+    "2 FPS - 4 CIF": {
+        "storage": 15.1,
+        "hours": 12,
+        "retention": 15
+    },
+    "3 FPS - 4 CIF": {
+        "storage": 20.4,
+        "hours": 12,
+        "retention": 15
+    },
+    "4 FPS - 4 CIF": {
+        "storage": 27.5,
+        "hours": 12,
+        "retention": 15
+    },
+    "5 FPS - 4 CIF": {
+        "storage": 37.2,
+        "hours": 12,
+        "retention": 15
+    }
+}
+
+
+# ---------------- CALCULATION FUNCTIONS ----------------
+
+def format_storage(gb):
+    if gb >= 1024:
+        return f"{gb / 1024:,.2f} TB"
+    elif gb < 1:
+        return f"{gb * 1000:,.1f} MB"
+    return f"{gb:,.2f} GB"
+
+
+def storage_required(
+    cameras,
+    hours_per_day,
+    retention_days,
+    baseline_hours,
+    baseline_storage_gb
+):
+    return (
+        cameras
+        * hours_per_day
+        / baseline_hours
+        * retention_days
+        * baseline_storage_gb
+    )
+
+
+def calculate_ip(group):
+    settings = IP_CAMERA_MODELS[
+        group["model"]
+    ][group["fps"]]
+
+    storage = storage_required(
+        cameras=group["cameras"],
+        hours_per_day=group["hours"],
+        retention_days=group["retention"],
+        baseline_hours=settings["baseline_hours"],
+        baseline_storage_gb=settings["storage_gb"]
+    )
+
+    bandwidth = settings["bandwidth"] * group["cameras"]
+
+    return storage, bandwidth
+
+
+def calculate_analog(group):
+    preset = ANALOG_PRESETS[group["quality"]]
+
+    storage = (
+        group["cameras"]
+        * group["hours"]
+        / preset["hours"]
+        * group["retention"]
+        / preset["retention"]
+        * preset["storage"]
+    )
+
+    return storage
+
+
+# ---------------- SESSION STATE ----------------
+
+if "ip_groups" not in st.session_state:
+    st.session_state.ip_groups = []
+
+if "analog_groups" not in st.session_state:
+    st.session_state.analog_groups = []
+
+
+# ---------------- SIDEBAR ----------------
+
+with st.sidebar:
+    st.markdown("## 📹 CCTV PLANNER")
+    st.caption("Storage & Bandwidth Calculator")
+
+    st.divider()
+
+    mode = st.radio(
+        "CALCULATOR MODE",
+        [
+            "IP Cameras",
+            "Analog Cameras",
+            "Both"
+        ],
+        index=2
+    )
+
+    st.divider()
+
+    st.markdown("### Project Tools")
+
+    if st.button(
+        "🔄 Reset All Calculations",
+        use_container_width=True
+    ):
+        st.session_state.ip_groups = []
+        st.session_state.analog_groups = []
+        st.rerun()
+
+    st.divider()
+
+    st.caption("CCTV Storage Calculator")
+    st.caption("Local Application • v1.0")
+
+
+# ---------------- PAGE HEADER ----------------
+
+st.markdown(
+    '<div class="main-title">CCTV Storage Calculator</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="subtitle">'
+    'Calculate storage capacity and bandwidth requirements '
+    'for your camera installations.'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+
+# ---------------- TOTAL CALCULATIONS ----------------
+
+ip_storage = 0
+ip_bandwidth = 0
+analog_storage = 0
+
+for group in st.session_state.ip_groups:
+    storage, bandwidth = calculate_ip(group)
+    ip_storage += storage
+    ip_bandwidth += bandwidth
+
+for group in st.session_state.analog_groups:
+    analog_storage += calculate_analog(group)
+
+total_storage = ip_storage + analog_storage
+
+
+# ---------------- DASHBOARD METRICS ----------------
+
+metric1, metric2, metric3, metric4 = st.columns(4)
+
+with metric1:
+    st.metric(
+        "TOTAL STORAGE",
+        format_storage(total_storage)
+    )
+
+with metric2:
+    st.metric(
+        "IP STORAGE",
+        format_storage(ip_storage)
+    )
+
+with metric3:
+    st.metric(
+        "ANALOG STORAGE",
+        format_storage(analog_storage)
+    )
+
+with metric4:
+    st.metric(
+        "IP BANDWIDTH",
+        f"{ip_bandwidth:,.3f} Mbps"
+    )
+
+st.divider()
+
+
+# =========================================================
+# IP CAMERA CALCULATOR
+# =========================================================
+
+if mode in ["IP Cameras", "Both"]:
+
+    st.markdown(
+        '<div class="section-title">🌐 IP Camera Calculator</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption(
+        "Configure IP camera groups, frame rates, "
+        "recording schedules and retention."
+    )
+
+    with st.container(border=True):
+
+        st.markdown("### Add IP Camera Group")
+
+        with st.form("ip_camera_form"):
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                model = st.selectbox(
+                    "Camera Model",
+                    list(IP_CAMERA_MODELS.keys())
+                )
+
+                fps = st.selectbox(
+                    "Frame Rate",
+                    list(IP_CAMERA_MODELS[model].keys())
+                )
+
+                cameras = st.number_input(
+                    "Number of Cameras",
+                    min_value=1,
+                    max_value=10000,
+                    value=1,
+                    step=1
+                )
+
+            with col2:
+                hours = st.number_input(
+                    "Recording Hours Per Day",
+                    min_value=0.1,
+                    max_value=24.0,
+                    value=24.0,
+                    step=0.5
+                )
+
+                retention = st.number_input(
+                    "Retention Days",
+                    min_value=0.1,
+                    max_value=3650.0,
+                    value=30.0,
+                    step=1.0
+                )
+
+                settings = IP_CAMERA_MODELS[model][fps]
+
+                st.info(
+                    f"Baseline storage: "
+                    f"{settings['storage_gb']} GB/hour/camera"
+                    f"\n\nBandwidth: {settings['bandwidth']} Mbps/camera"
+                )
+
+            submitted = st.form_submit_button(
+                "➕ Add IP Camera Group",
+                type="primary",
+                use_container_width=True
+            )
+
+            if submitted:
+                st.session_state.ip_groups.append({
+                    "model": model,
+                    "fps": fps,
+                    "cameras": int(cameras),
+                    "hours": float(hours),
+                    "retention": float(retention)
+                })
+
+                st.rerun()
+
+    # IP GROUP LIST
+
+    if st.session_state.ip_groups:
+
+        st.markdown("### Configured IP Camera Groups")
+
+        for i, group in enumerate(
+            st.session_state.ip_groups
+        ):
+
+            storage, bandwidth = calculate_ip(group)
+
+            with st.container(border=True):
+
+                col1, col2, col3 = st.columns([3, 2, 1])
+
+                with col1:
+                    st.markdown(
+                        f"**IP Camera Group {i + 1}**"
+                    )
+                    st.write(group["model"])
+                    st.caption(
+                        f"{group['cameras']} cameras • "
+                        f"{group['fps']} • "
+                        f"{group['hours']} recording hours/day • "
+                        f"{group['retention']} retention days"
+                    )
+
+                with col2:
+                    st.metric(
+                        "Storage Required",
+                        format_storage(storage)
+                    )
+                    st.caption(
+                        f"Bandwidth: {bandwidth:.3f} Mbps"
+                    )
+
+                with col3:
+                    st.write("")
+                    if st.button(
+                        "🗑️ Remove",
+                        key=f"remove_ip_{i}"
+                    ):
+                        st.session_state.ip_groups.pop(i)
+                        st.rerun()
+
+    else:
+        st.info("No IP camera groups have been added yet.")
+
+    st.divider()
+
+
+# =========================================================
+# ANALOG CAMERA CALCULATOR
+# =========================================================
+
+if mode in ["Analog Cameras", "Both"]:
+
+    st.markdown(
+        '<div class="section-title">📷 Analog Camera Calculator</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption(
+        "Configure analog camera groups using "
+        "the predefined 4 CIF quality presets."
+    )
+
+    with st.container(border=True):
+
+        st.markdown("### Add Analog Camera Group")
+
+        with st.form("analog_camera_form"):
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                quality = st.selectbox(
+                    "Camera Quality / FPS",
+                    list(ANALOG_PRESETS.keys())
+                )
+
+                cameras = st.number_input(
+                    "Number of Cameras",
+                    min_value=1,
+                    max_value=10000,
+                    value=1,
+                    step=1,
+                    key="analog_cameras"
+                )
+
+            with col2:
+                hours = st.number_input(
+                    "Recording Hours Per Day",
+                    min_value=0.1,
+                    max_value=24.0,
+                    value=24.0,
+                    step=0.5,
+                    key="analog_hours"
+                )
+
+                retention = st.number_input(
+                    "Retention Days",
+                    min_value=0.1,
+                    max_value=3650.0,
+                    value=30.0,
+                    step=1.0,
+                    key="analog_retention"
+                )
+
+                preset = ANALOG_PRESETS[quality]
+
+                st.info(
+                    f"Baseline: {preset['storage']} GB "
+                    f"per camera at "
+                    f"{preset['hours']} hours/day "
+                    f"for {preset['retention']} days."
+                )
+
+            submitted = st.form_submit_button(
+                "➕ Add Analog Camera Group",
+                type="primary",
+                use_container_width=True
+            )
+
+            if submitted:
+                st.session_state.analog_groups.append({
+                    "quality": quality,
+                    "cameras": int(cameras),
+                    "hours": float(hours),
+                    "retention": float(retention)
+                })
+
+                st.rerun()
+
+    # ANALOG GROUP LIST
+
+    if st.session_state.analog_groups:
+
+        st.markdown("### Configured Analog Camera Groups")
+
+        for i, group in enumerate(
+            st.session_state.analog_groups
+        ):
+
+            storage = calculate_analog(group)
+
+            with st.container(border=True):
+
+                col1, col2, col3 = st.columns([3, 2, 1])
+
+                with col1:
+                    st.markdown(
+                        f"**Analog Camera Group {i + 1}**"
+                    )
+                    st.write(group["quality"])
+                    st.caption(
+                        f"{group['cameras']} cameras • "
+                        f"{group['hours']} recording hours/day • "
+                        f"{group['retention']} retention days"
+                    )
+
+                with col2:
+                    st.metric(
+                        "Storage Required",
+                        format_storage(storage)
+                    )
+
+                with col3:
+                    st.write("")
+                    if st.button(
+                        "🗑️ Remove",
+                        key=f"remove_analog_{i}"
+                    ):
+                        st.session_state.analog_groups.pop(i)
+                        st.rerun()
+
+    else:
+        st.info("No analog camera groups have been added yet.")
+
+    st.divider()
+
+
+# =========================================================
+# FINAL PROJECT SUMMARY
+# =========================================================
+
+st.markdown(
+    '<div class="section-title">📊 Final Storage Summary</div>',
+    unsafe_allow_html=True
+)
+
+st.caption(
+    "Combined storage and bandwidth requirements "
+    "for all configured camera groups."
+)
+
+with st.container(border=True):
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### Storage Breakdown")
+
+        st.write("IP Camera Storage")
+        st.progress(
+            ip_storage / total_storage
+            if total_storage > 0 else 0
+        )
+        st.write(format_storage(ip_storage))
+
+        st.write("Analog Camera Storage")
+        st.progress(
+            analog_storage / total_storage
+            if total_storage > 0 else 0
+        )
+        st.write(format_storage(analog_storage))
+
+    with col2:
+        st.markdown("### Project Totals")
+
+        st.metric(
+            "TOTAL STORAGE REQUIRED",
+            format_storage(total_storage)
+        )
+
+        st.metric(
+            "TOTAL IP BANDWIDTH",
+            f"{ip_bandwidth:,.3f} Mbps"
+        )
+
+        st.metric(
+            "TOTAL CAMERA COUNT",
+            sum(g["cameras"] for g in st.session_state.ip_groups)
+            + sum(g["cameras"] for g in st.session_state.analog_groups)
+        )
+
+    st.divider()
+
+    st.success(
+        f"Total recommended calculated storage: "
+        f"{format_storage(total_storage)}"
+    )
+
+    st.caption(
+        "Calculated capacity is the mathematical recording "
+        "requirement. Additional capacity for RAID, filesystem "
+        "overhead, bitrate variation and operational headroom "
+        "should be considered separately."
+    )
+
+# ---------------- FOOTER ----------------
+
+st.markdown("---")
+st.caption(
+    "CCTV Storage Calculator • Local Edition • "
+    "Storage values based on configured camera presets."
+)
