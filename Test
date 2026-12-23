@@ -1,0 +1,427 @@
+def format_storage(gb):
+    """Format storage as MB, GB, or TB."""
+
+    if gb >= 1024:
+        return f"{gb / 1024:.2f} TB"
+    elif gb < 1:
+        return f"{gb * 1000:.1f} MB"
+    return f"{gb:.2f} GB"
+
+# STORAGE CALCULATION
+
+def storage_required(
+    cameras,
+    hours_per_day,
+    retention_days,
+    baseline_hours,
+    baseline_storage_gb
+):
+    """Calculate storage required for a camera group."""
+
+    return (
+        cameras
+        * hours_per_day
+        / baseline_hours
+        * retention_days
+        * baseline_storage_gb
+    )
+
+# IP CAMERA DATABASE
+
+IP_CAMERA_MODELS = {
+    "1": {
+        "name": "March Networks EL2",
+        "fps_options": {
+            "1": {
+                "fps": 5,
+                "storage_gb": 0.2637,
+                "baseline_hours": 1,
+                "bandwidth": 0.6
+            },
+            "2": {
+                "fps": 15,
+                "storage_gb": 0.4834,
+                "baseline_hours": 1,
+                "bandwidth": 1.1
+            }
+        }
+    },
+
+    "2": {
+        "name": "March Networks EL5",
+        "fps_options": {
+            "1": {
+                "fps": 5,
+                "storage_gb": 1.1,
+                "baseline_hours": 1,
+                "bandwidth": 2.5
+            },
+            "2": {
+                "fps": 15,
+                "storage_gb": 1.5,
+                "baseline_hours": 1,
+                "bandwidth": 3.5
+            }
+        }
+    }
+}
+
+
+# IP CAMERA CALCULATOR
+
+def ip_calculator():
+
+    print("\n================================")
+    print("          IP CAMERAS")
+    print("================================")
+
+    total_storage_gb = 0
+    total_bandwidth = 0
+    group_number = 0
+
+    while True:
+
+        # CAMERA MODEL
+
+        print("\nSelect IP Camera Model:")
+
+        for key, camera in IP_CAMERA_MODELS.items():
+            print(f"{key}. {camera['name']}")
+
+        camera_choice = input("\nEnter choice: ").strip()
+
+        if camera_choice not in IP_CAMERA_MODELS:
+            print("Invalid camera selection. Try again.")
+            continue
+
+        camera = IP_CAMERA_MODELS[camera_choice]
+
+        # FPS SELECTION
+
+        print(f"\n{camera['name']} - Select FPS:")
+
+        for key, settings in camera["fps_options"].items():
+            print(f"{key}. {settings['fps']} FPS")
+
+        fps_choice = input("\nEnter choice: ").strip()
+
+        if fps_choice not in camera["fps_options"]:
+            print("Invalid FPS selection. Try again.")
+            continue
+
+        settings = camera["fps_options"][fps_choice]
+
+        # CAMERA SETTINGS
+
+        try:
+            cameras = int(input("\nEnter number of cameras: "))
+
+            if cameras <= 0:
+                raise ValueError
+
+            retention_days = float(
+                input("Enter retention days: ")
+            )
+
+            if retention_days <= 0:
+                raise ValueError
+
+            hours_per_day = float(
+                input("Enter daily recording hours (1-24): ")
+            )
+
+            if hours_per_day <= 0 or hours_per_day > 24:
+                raise ValueError
+
+        except ValueError:
+            print("\nInvalid input. Please enter valid numbers.")
+            continue
+
+        # STORAGE CALCULATION
+
+        group_storage = storage_required(
+            cameras=cameras,
+            hours_per_day=hours_per_day,
+            retention_days=retention_days,
+            baseline_hours=settings["baseline_hours"],
+            baseline_storage_gb=settings["storage_gb"]
+        )
+
+        # BANDWIDTH CALCULATION
+
+        group_bandwidth = settings["bandwidth"] * cameras
+
+        total_storage_gb += group_storage
+        total_bandwidth += group_bandwidth
+        group_number += 1
+
+        # GROUP SUMMARY
+
+        print("\n--------------------------------")
+        print(f"IP CAMERA GROUP {group_number}")
+        print("--------------------------------")
+
+        print(f"Camera: {camera['name']}")
+        print(f"Number of Cameras: {cameras}")
+        print(f"Frame Rate: {settings['fps']} FPS")
+        print(f"Recording Hours: {hours_per_day}")
+        print(f"Retention Days: {retention_days}")
+
+        print("--------------------------------")
+
+        print(f"Bandwidth: {group_bandwidth:.3f} Mbps")
+        print(f"Storage Required: {format_storage(group_storage)}")
+
+        print("--------------------------------")
+
+        # ADD ANOTHER GROUP
+
+        more = input(
+            "\nAdd another IP camera group? (y/n): "
+        ).strip().lower()
+
+        if more != "y":
+            break
+
+    # FINAL IP SUMMARY
+
+    print("\n================================")
+    print("       IP STORAGE SUMMARY")
+    print("================================")
+
+    print(f"Total IP Bandwidth: {total_bandwidth:.3f} Mbps")
+    print(f"Total IP Storage: {format_storage(total_storage_gb)}")
+
+    print("================================")
+
+    return total_storage_gb, total_bandwidth
+
+
+# ANALOG CAMERA CALCULATOR
+
+def analog_calculator():
+
+    print("\n================================")
+    print("       ANALOG CAMERAS")
+    print("================================")
+
+    quality_presets = {
+        "1": {
+            "name": "4 CIF - Most Detailed - 1 FPS",
+            "storage": 11.3,
+            "hours": 12,
+            "retention": 15
+        },
+        "2": {
+            "name": "4 CIF - Most Detailed - 2 FPS",
+            "storage": 15.1,
+            "hours": 12,
+            "retention": 15
+        },
+        "3": {
+            "name": "4 CIF - Most Detailed - 3 FPS",
+            "storage": 20.4,
+            "hours": 12,
+            "retention": 15
+        },
+        "4": {
+            "name": "4 CIF - Most Detailed - 4 FPS",
+            "storage": 27.5,
+            "hours": 12,
+            "retention": 15
+        },
+        "5": {
+            "name": "4 CIF - Most Detailed - 5 FPS",
+            "storage": 37.2,
+            "hours": 12,
+            "retention": 15
+        }
+    }
+
+    try:
+        retention_days = float(
+            input("\nEnter retention days: ")
+        )
+
+        if retention_days <= 0:
+            raise ValueError
+
+    except ValueError:
+        print("Invalid retention days. Exiting.")
+        return 0
+
+    total_storage_gb = 0
+    group_number = 0
+
+    while True:
+
+        # NUMBER OF CAMERAS
+
+        try:
+            cameras = int(
+                input("\nEnter number of cameras: ")
+            )
+
+            if cameras <= 0:
+                raise ValueError
+
+        except ValueError:
+            print("Invalid number of cameras.")
+            continue
+
+        # QUALITY SELECTION
+
+        print("\nSelect Camera Quality / FPS:")
+
+        for key, preset in quality_presets.items():
+            print(f"{key}. {preset['name']}")
+
+        quality_choice = input("\nEnter choice: ").strip()
+
+        if quality_choice not in quality_presets:
+            print("Invalid selection. Try again.")
+            continue
+
+        preset = quality_presets[quality_choice]
+
+        # RECORDING HOURS
+
+        try:
+            hours_per_day = float(
+                input("\nEnter daily recording hours (1-24): ")
+            )
+
+            if hours_per_day <= 0 or hours_per_day > 24:
+                raise ValueError
+
+        except ValueError:
+            print("Invalid recording hours.")
+            continue
+
+        # STORAGE CALCULATION
+
+        group_storage = (
+            cameras
+            * hours_per_day
+            / preset["hours"]
+            * retention_days
+            / preset["retention"]
+            * preset["storage"]
+        )
+
+        total_storage_gb += group_storage
+        group_number += 1
+
+        # GROUP SUMMARY
+
+        print("\n--------------------------------")
+        print(f"ANALOG CAMERA GROUP {group_number}")
+        print("--------------------------------")
+
+        print(f"Camera Quality: {preset['name']}")
+        print(f"Number of Cameras: {cameras}")
+        print(f"Recording Hours: {hours_per_day}")
+        print(f"Retention Days: {retention_days}")
+
+        print("--------------------------------")
+
+        print(f"Storage Required: {format_storage(group_storage)}")
+
+        print("--------------------------------")
+
+        # ADD ANOTHER GROUP
+
+        more = input(
+            "\nAdd another Analog camera group? (y/n): "
+        ).strip().lower()
+
+        if more != "y":
+            break
+
+    # FINAL ANALOG SUMMARY
+
+    print("\n================================")
+    print("     ANALOG STORAGE SUMMARY")
+    print("================================")
+
+    print(f"Total Analog Storage: {format_storage(total_storage_gb)}")
+
+    print("================================")
+
+    return total_storage_gb
+
+
+# MAIN PROGRAM
+
+def main():
+
+    print("\n================================")
+    print("      CCTV STORAGE CALCULATOR")
+    print("================================")
+
+    while True:
+
+        print("\nSelect Camera Type:")
+        print("1. IP")
+        print("2. Analog")
+        print("3. Both")
+
+        choice = input("\nEnter choice: ").strip()
+
+        if choice in ["1", "2", "3"]:
+            break
+
+        print("Invalid choice. Enter 1, 2, or 3.")
+
+    ip_storage = 0
+    ip_bandwidth = 0
+    analog_storage = 0
+
+    # IP ONLY
+
+    if choice == "1":
+
+        ip_storage, ip_bandwidth = ip_calculator()
+
+    # ANALOG ONLY
+
+    elif choice == "2":
+
+        analog_storage = analog_calculator()
+
+    # BOTH
+
+    elif choice == "3":
+
+        ip_storage, ip_bandwidth = ip_calculator()
+
+        analog_storage = analog_calculator()
+
+    # FINAL SUMMARY
+
+    total_storage = ip_storage + analog_storage
+
+    print("\n================================")
+    print("      FINAL STORAGE SUMMARY")
+    print("================================")
+
+    if choice in ["1", "3"]:
+
+        print(f"IP Storage: {format_storage(ip_storage)}")
+        print(f"IP Bandwidth: {ip_bandwidth:.3f} Mbps")
+
+    if choice in ["2", "3"]:
+
+        print(f"Analog Storage: {format_storage(analog_storage)}")
+
+    print("--------------------------------")
+
+    print(f"TOTAL STORAGE REQUIRED: {format_storage(total_storage)}")
+
+    print("================================\n")
+
+
+# START PROGRAM
+
+if __name__ == "__main__":
+    main()
