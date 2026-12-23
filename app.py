@@ -237,19 +237,19 @@ div.stButton > button {
 
 IP_CAMERA_MODELS = {
     "March Networks EL2": {
-        "5 FPS": {
-            "fps": 5,
-            "storage_gb": 0.2637,
-            "baseline_hours": 1,
-            "bandwidth": 0.6
-        },
-        "15 FPS": {
-            "fps": 15,
-            "storage_gb": 0.4834,
-            "baseline_hours": 1,
-            "bandwidth": 1.1
-        }
+    "5 FPS": {
+        "fps": 5,
+        "storage_gb": 0.200,
+        "baseline_hours": 1,
+        "bandwidth": 0.455
     },
+    "15 FPS": {
+        "fps": 15,
+        "storage_gb": 0.3625,
+        "baseline_hours": 1,
+        "bandwidth": 0.825
+    }
+},
 
     "March Networks EL5": {
         "5 FPS": {
