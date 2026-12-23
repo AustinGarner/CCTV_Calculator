@@ -166,6 +166,68 @@ div.stButton > button {
     font-weight: 700 !important;
 }
 
+
+
+/* INPUT FIELDS - BLACK BACKGROUND, WHITE TEXT */
+
+.stApp input,
+.stApp textarea,
+.stApp [data-baseweb="select"] > div {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border-color: #64748B !important;
+    font-weight: 700 !important;
+}
+
+/* DROPDOWN SELECTED VALUE */
+
+.stApp [data-baseweb="select"] *,
+.stApp [data-baseweb="select"] input {
+    color: #FFFFFF !important;
+}
+
+/* DROPDOWN MENU */
+
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+[data-baseweb="select"] ul {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+}
+
+/* DROPDOWN OPTIONS */
+
+[data-baseweb="menu"] li,
+[data-baseweb="menu"] li div,
+[data-baseweb="menu"] li span {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+/* DROPDOWN HOVER */
+
+[data-baseweb="menu"] li:hover {
+    background-color: #333333 !important;
+    color: #FFFFFF !important;
+}
+
+/* DROPDOWN ARROW */
+
+[data-baseweb="select"] svg {
+    fill: #FFFFFF !important;
+}
+
+/* NUMBER INPUT CONTROLS */
+
+.stNumberInput button {
+    background-color: #222222 !important;
+    color: #FFFFFF !important;
+    border-color: #64748B !important;
+}
+
+
 </style>
 """, unsafe_allow_html=True)
 
