@@ -12,79 +12,163 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
 # ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
-    .stApp {
-        background: #F4F7FB;
-    }
 
-    [data-testid="stSidebar"] {
-        background: #142238;
-    }
+/* Main application text */
+.stApp,
+.stApp p,
+.stApp label,
+.stApp span,
+.stApp div,
+.stApp li {
+    color: #000000;
+    font-weight: 600;
+}
 
-    [data-testid="stSidebar"] * {
-        color: #FFFFFF;
-    }
+/* General font */
+html, body, [class*="css"] {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+}
 
-    .main-title {
-        font-size: 32px;
-        font-weight: 800;
-        color: #142238;
-        margin-bottom: 0;
-    }
+/* Main headings */
+.main-title {
+    font-size: 36px !important;
+    font-weight: 900 !important;
+    color: #000000 !important;
+}
 
-    .subtitle {
-        color: #64748B;
-        font-size: 15px;
-        margin-bottom: 25px;
-    }
+.subtitle {
+    color: #000000 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+}
 
-    .metric-card {
-        background: white;
-        padding: 20px;
-        border-radius: 13px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
+/* Section headings */
+.section-title {
+    color: #000000 !important;
+    font-size: 25px !important;
+    font-weight: 900 !important;
+}
 
-    .metric-label {
-        color: #64748B;
-        font-size: 13px;
-    }
+/* All Streamlit headings */
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+    color: #000000 !important;
+    font-weight: 900 !important;
+}
 
-    .metric-value {
-        color: #142238;
-        font-size: 27px;
-        font-weight: 800;
-    }
+/* Input labels */
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label,
+.stRadio label,
+.stCheckbox label,
+.stMultiSelect label,
+.stSlider label {
+    color: #000000 !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+}
 
-    .section-title {
-        color: #142238;
-        font-size: 21px;
-        font-weight: 750;
-    }
+/* Input text */
+.stNumberInput input,
+.stTextInput input,
+.stSelectbox div,
+.stTextArea textarea {
+    color: #000000 !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+}
 
-    div.stButton > button[kind="primary"] {
-        background: #2563EB;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-    }
+/* Buttons */
+.stButton button,
+.stFormSubmitButton button {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+}
 
-    div.stButton > button {
-        border-radius: 8px;
-    }
+/* Metric labels */
+[data-testid="stMetricLabel"] {
+    color: #000000 !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+}
 
-    [data-testid="stMetric"] {
-        background: white;
-        border: 1px solid #E2E8F0;
-        padding: 15px;
-        border-radius: 12px;
-    }
+/* Metric values */
+[data-testid="stMetricValue"] {
+    color: #000000 !important;
+    font-size: 27px !important;
+    font-weight: 900 !important;
+}
+
+/* Camera group information */
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: #000000 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+/* Information and success boxes */
+.stAlert,
+.stAlert p {
+    color: #000000 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+/* Main background */
+.stApp {
+    background: #F4F7FB;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] * {
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+/* Buttons */
+div.stButton > button[kind="primary"] {
+    background: #2563EB;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800 !important;
+}
+
+div.stButton > button {
+    border-radius: 8px;
+}
+
+/* Tables */
+.stDataFrame {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # ---------------- CAMERA DATABASE ----------------
