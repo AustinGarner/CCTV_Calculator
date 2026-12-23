@@ -258,6 +258,83 @@ div.stButton > button {
 }
 
 
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 768px) {
+
+    /* Main title */
+    .main-title {
+        font-size: 27px !important;
+    }
+
+    .subtitle {
+        font-size: 16px !important;
+    }
+
+    /* Section headings */
+    .section-title {
+        font-size: 22px !important;
+    }
+
+    /* General text */
+    .stApp p,
+    .stApp label {
+        font-size: 16px !important;
+    }
+
+    /* Metric values */
+    [data-testid="stMetricValue"] {
+        font-size: 22px !important;
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        padding: 12px !important;
+    }
+
+    /* Buttons */
+    .stButton button,
+    .stFormSubmitButton button {
+        min-height: 48px !important;
+        font-size: 16px !important;
+        width: 100% !important;
+    }
+
+    /* Input fields */
+    .stNumberInput input,
+    .stSelectbox div {
+        min-height: 45px !important;
+        font-size: 17px !important;
+    }
+
+    /* Camera group containers */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        padding: 10px !important;
+    }
+
+}
+
+/* SMALL PHONE SCREENS */
+
+@media screen and (max-width: 480px) {
+
+    .main-title {
+        font-size: 24px !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 19px !important;
+    }
+
+    .stApp {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+}
+
+
 </style>
 """, unsafe_allow_html=True)
 
