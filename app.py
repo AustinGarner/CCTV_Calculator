@@ -228,6 +228,36 @@ div.stButton > button {
 }
 
 
+
+/* RESET ALL CALCULATIONS BUTTON */
+
+[data-testid="stSidebar"] div.stButton > button {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    border: 2px solid #2563EB !important;
+    border-radius: 8px !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+/* RESET BUTTON HOVER */
+
+[data-testid="stSidebar"] div.stButton > button:hover {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: 2px solid #2563EB !important;
+}
+
+/* RESET BUTTON TEXT AND ICON */
+
+[data-testid="stSidebar"] div.stButton > button p,
+[data-testid="stSidebar"] div.stButton > button span {
+    color: inherit !important;
+    font-weight: 800 !important;
+}
+
+
 </style>
 """, unsafe_allow_html=True)
 
