@@ -356,6 +356,40 @@ div.stButton > button {
     border-color: #1E40AF !important;
 }
 
+# -------- Added 12/22/2026 -------
+/* HIDE GITHUB AND STREAMLIT TOP-RIGHT MENU */
+
+#MainMenu {
+    visibility: hidden !important;
+}
+
+/* Hide Streamlit header toolbar */
+header[data-testid="stHeader"] {
+    visibility: hidden !important;
+    height: 0 !important;
+}
+
+/* Hide top-right toolbar actions */
+[data-testid="stToolbar"] {
+    visibility: hidden !important;
+}
+
+/* Hide Deploy button */
+[data-testid="stAppDeployButton"] {
+    display: none !important;
+}
+
+/* Hide footer */
+footer {
+    visibility: hidden !important;
+}
+
+/* Hide GitHub link and toolbar links */
+a[href*="github.com"] {
+    display: none !important;
+}
+
+
 </style>
 """, unsafe_allow_html=True)
 
