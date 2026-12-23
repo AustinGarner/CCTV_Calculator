@@ -335,6 +335,27 @@ div.stButton > button {
 }
 
 
+
+/* CALCULATE BUTTON APPEARANCE */
+
+.stFormSubmitButton button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    min-height: 55px !important;
+    border-radius: 10px !important;
+    border: 2px solid #1D4ED8 !important;
+}
+
+/* CALCULATE BUTTON HOVER */
+
+.stFormSubmitButton button:hover {
+    background-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+    border-color: #1E40AF !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -776,11 +797,10 @@ if mode in ["Analog Cameras", "Both"]:
                 )
 
             submitted = st.form_submit_button(
-                "➕ Add Analog Camera Group",
-                type="primary",
-                use_container_width=True
-            )
-
+    "🧮 CALCULATE ANALOG STORAGE",
+    type="primary",
+    use_container_width=True
+)
             if submitted:
                 st.session_state.analog_groups.append({
                     "quality": quality,
